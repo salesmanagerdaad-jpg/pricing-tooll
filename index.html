@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أداة تسعير الخدمات الرقمية | Digital Marketing Pricing Tool</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+    <script>
+        // تعريف ألوان مخصصة لـ Tailwind (الهوية الجديدة: خمري داكن وذهبي)
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // الألوان الأساسية الجديدة
+                        'dark-primary': '#501323', // اللون الأساسي: خمري داكن للخلفية المهيمنة
+                        'dark-secondary': '#3E0F1C', // اللون الثانوي: خمري أغمق للبطاقات والخلفيات الثانوية (لون اللوجو)
+                        'accent-gold': '#D5C5A0', // لون التفاصيل: ذهبي فاتح رملي للأزرار والعناصر الرئيسية
+                        'text-light': '#F2E8D8', // لون النصوص: بيج مائل للأبيض للنصوص العادية
+                        
+                        // ألوان التنبيهات والمؤشرات (تم الاحتفاظ بها لسهولة التمييز)
+                        'highlight-green': '#10B981', // للأرقام الإيجابية (مثل الإجمالي)
+                        'highlight-orange': '#F59E0B', // للتحذيرات والأخطاء
+                        
+                        // لون النصوص البارزة (بيج رملي فاتح - يستخدم كتباين للنصوص/العناوين البارزة)
+                        'text-contrast': '#E0D6BC', 
+                    },
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* الخط الأساسي */
+        :root {
+            font-family: 'Cairo', sans-serif;
+        }
+        /* تصميم شريط التمرير */
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background-color: #D5C5A0; /* لون التفاصيل الجديد */
+            border-radius: 10px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background-color: #3E0F1C; /* لون ثانوي جديد */
+        }
+
+        /* تنسيق عناصر الإدخال للاستايل الداكن */
+        input[type="text"], input[type="number"] {
+            background-color: #3E0F1C; /* لون ثانوي جديد */
+            color: #F2E8D8; /* لون النصوص الجديد */
+            border: 1px solid #501323; /* لون أساسي جديد */
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus, input[type="number"] focus {
+            border-color: #D5C5A0; /* لون التفاصيل الجديد */
+            box-shadow: 0 0 0 2px rgba(213, 197, 160, 0.5); /* لون التفاصيل الجديد مع شفافية */
+        }
+        
+        /* تصميم checkbox ليناسب الثيم الداكن */
+        input[type="checkbox"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 1.5rem;
+            height: 1.5rem;
+            border: 2px solid #D5C5A0; /* لون التفاصيل الجديد */
+            border-radius: 0.375rem;
+            background-color: #3E0F1C; /* لون ثانوي جديد */
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        input[type="checkbox"]:checked {
+            background-color: #D5C5A0; /* لون التفاصيل الجديد */
+            border-color: #D5C5A0;
+        }
+
+        input[type="checkbox"]:checked::after {
+            content: '✓';
+            color: #501323; /* لون أساسي لتباين علامة الصح */
+            font-size: 1rem;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: 900;
+        }
+        
+        /* ** تصميم الواترمارك العائم (لصفحة الأداة الرئيسية) ** */
+        .logo-float {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 50; 
+            cursor: pointer;
+            border-radius: 9999px; /* شكل دائري */
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            /* تصميم الخلفية والإطار - تم استخدام لون الشعار الداكن */
+            background-color: #3E0F1C; 
+            border: 3px solid #E0D6BC; /* إطار بلون النصوص البارزة */
+            width: 70px; /* حجم ثابت للواترمارك */
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden; /* لضمان ظهور اللوجو بشكل دائري */
+        }
+
+        .logo-float:hover {
+            transform: scale(1.05) rotate(5deg);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+        }
+
+        .logo-float img {
+            width: 100%; /* اجعل الصورة تملأ الحاوية الدائرية */
+            height: 100%;
+            object-fit: contain; /* لضمان ظهور الشعار كاملاً داخل الدائرة */
+            border-radius: 9999px; /* لضمان الشكل الدائري */
+        }
+        
+        /* وضع الطباعة - تطبيق الألوان الجديدة هنا */
+        @media print {
+            .no-print { display: none !important; }
+            /* الخلفية الداكنة المطلوبة */
+            body { 
+                background-color: #501323 !important; 
+                color: #F2E8D8 !important; /* لون النصوص العادية */
+                padding: 0; 
+                margin: 0; 
+            }
+            .print-area { width: 100%; margin: 0; padding: 20px; color: #F2E8D8 !important; }
+            table, th, td { border-color: #E0D6BC !important; }
+            
+            /* تعديلات النصوص والعناوين داخل وضع الطباعة */
+            .print-area h1, .print-area h2, .print-area h3 {
+                color: #E0D6BC !important; /* لون العناوين البارزة */
+            }
+            .print-area p, .print-area span, .print-area li, .print-area div {
+                color: #F2E8D8 !important; /* لون النصوص العادية */
+            }
+            
+            /* إخفاء الواترمارك في الطباعة الفعلية */
+            .logo-float { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-dark-primary text-text-light antialiased">
+
+    <!-- هيكل التطبيق الرئيسي -->
+    <div id="app" class="min-h-screen flex flex-col print-area">
+
+        <!-- شريط التنقل العلوي والإجمالي (No-Print) -->
+        <header class="sticky top-0 bg-dark-primary shadow-2xl p-4 z-20 no-print border-b border-dark-secondary">
+            <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center md:items-center space-y-4 md:space-y-0">
+                
+                <!-- اللوجو والعنوان -->
+                <div class="flex items-center space-x-4 space-x-reverse">
+                    <img src="https://i.ibb.co/fz5m8DNf/imgi-102-cropped-cropped-logo-daad-2000x2000-1-1-700x700-removebg-preview.png" 
+                         alt="Daad Logo" 
+                         class="h-10 w-auto rounded-lg shadow-md border border-accent-gold"
+                         onerror="this.onerror=null; this.src='https://placehold.co/100x40/501323/D5C5A0?text=DAAD';"
+                    >
+                    <!-- العنوان محذوف -->
+                </div>
+
+                <!-- الأزرار -->
+                <div class="flex flex-col sm:flex-row items-center space-y-3 sm:space-y-0 sm:space-x-4 sm:space-x-reverse w-full md:w-auto mt-4 md:mt-0">
+                    
+                    <!-- زر عرض السعر والطباعة -->
+                    <button onclick="generateQuote()" class="bg-accent-gold hover:bg-opacity-80 text-dark-primary font-bold py-3 px-6 rounded-xl shadow-lg transition duration-300 transform hover:scale-105 flex items-center w-full sm:w-auto justify-center whitespace-nowrap">
+                        <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m0 0l4 4m-4-4l-4 4m4-4V4"></path></svg>
+                        عرض سعر / طباعة
+                    </button>
+                    
+                </div>
+            </div>
+        </header>
+        
+        <!-- المحتوى الرئيسي -->
+        <main class="flex-grow max-w-7xl mx-auto w-full p-4">
+
+            <!-- رسالة النظام المؤقتة -->
+            <div id="system-message" class="fixed top-20 right-4 bg-accent-gold text-dark-primary p-3 rounded-xl shadow-xl transition-all duration-300 opacity-0 transform translate-y-full no-print z-50"></div>
+
+            <!-- شبكة الأشهر: أصبحت grid-cols-1 افتراضياً وتزداد على الشاشات الأكبر -->
+            <div id="months-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 mt-8">
+                <!-- بطاقات الأشهر ستُضاف هنا بواسطة JavaScript -->
+            </div>
+            
+            <!-- زر إضافة الشهر التالي -->
+            <div class="flex justify-center mt-8 no-print">
+                <button onclick="addNextMonth()" id="add-month-button" class="bg-highlight-green hover:bg-opacity-80 text-dark-primary font-bold py-3 px-8 rounded-xl shadow-lg transition duration-300 transform hover:scale-105 flex items-center disabled:opacity-50 disabled:cursor-not-allowed">
+                    <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    إضافة الشهر التالي (<span id="next-month-number">2</span>)
+                </button>
+            </div>
+            
+        </main>
+        
+        <!-- ** الواترمارك العائمة (زر الواتساب) - للصفحة الرئيسية ** -->
+        <!-- تم استبدال أيقونة الواتساب بصورة اللوجو مع الاحتفاظ برابط الواتساب -->
+        <a href="https://wa.me/+966592136734" target="_blank" class="logo-float no-print" title="تواصل معنا عبر واتساب - شعار Daad">
+            <!-- صورة اللوجو -->
+            <img src="https://i.ibb.co/fz5m8DNf/imgi-102-cropped-cropped-logo-daad-2000x2000-1-1-700x700-removebg-preview.png" 
+                 alt="Daad Logo Watermark" 
+                 onerror="this.onerror=null; this.src='https://placehold.co/70x70/501323/D5C5A0?text=DAAD+Logo';"
+            >
+        </a>
+
+        <!-- تذييل الصفحة (لإظهار الإجمالي في وضع الطباعة) -->
+        <footer class="p-4 mt-8 bg-dark-secondary border-t border-dark-primary hidden print:block">
+            <div class="text-left text-lg font-bold text-text-contrast">
+                <span class="ml-4">الإجمالي الكلي للعقد:</span>
+                <span id="total-contract-price-print" class="text-highlight-green">0 ر.س</span>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        // المتغيرات الأساسية
+        const STORAGE_KEY = 'digital_marketing_pricing_data';
+        const MAX_MONTHS = 12; // الحد الأقصى للأشهر في العقد
+
+        let services = []; // قائمة الخدمات والأسعار
+        // حالة الاختيارات لكل شهر، سنعتمد على طول هذه المصفوفة لتحديد عدد الأشهر
+        let monthlySelections = Array(1).fill(null).map(() => ({})); 
+        let visibleMonths = 1; // عدد الأشهر المعروضة حالياً (تبدأ بـ 1)
+        
+        // ** دالة مساعدة لتحويل الأرقام إلى أسماء ترتيبية **
+        function getMonthName(monthNumber) {
+            const names = [
+                'الأول', 'الثاني', 'الثالث', 'الرابع', 
+                'الخامس', 'السادس', 'السابع', 'الثامن', 
+                'التاسع', 'العاشر', 'الحادي عشر', 'الثاني عشر'
+            ];
+            // monthNumber هو رقم يبدأ من 1 (لذلك monthNumber - 1)
+            return names[monthNumber - 1] || monthNumber; 
+        }
+
+        // البيانات الأولية (مع التأكد من أن Single > Bundled)
+        const initialServicesData = [
+            { id: 'salla_zid', name: 'انشاء سلة / زد', single: 2000, bundled: 1300 },
+            { id: 'wordpress', name: 'انشاء ووردبرس', single: 2600, bundled: 1300 },
+            { id: 'ui_ux', name: 'UI/UX - تعديل', single: 1700, bundled: 1000 },
+            { id: 'mb', name: 'Media Buying (اداره الحملات الاعلانية)', single: 2000, bundled: 1500 },
+            { id: 'seo', name: 'SEO (تحسين محركات البحث)', single: 2000, bundled: 1500 },
+            { id: 'social', name: 'Social (إدارة منصات التواصل)', single: 1600, bundled: 1000 },
+            { id: 'cro', name: 'CRO (تحسين معدل التحويل)', single: 800, bundled: 500 },
+            { id: 'landing_page', name: 'Landing Page (صفحة هبوط)', single: 1500, bundled: 1000 },
+            { id: 'branding', name: 'Branding (تطوير هوية العلامة)', single: 3500, bundled: 2000 },
+        ];
+        
+        // -------------------------------------------------------------------
+        // 1. وظائف التخزين (localStorage)
+        // -------------------------------------------------------------------
+
+        function loadData() {
+            try {
+                // بما أن زر الحفظ قد أزيل، سنقوم فقط بتحميل البيانات إذا كانت موجودة لآخر مرة
+                const storedData = localStorage.getItem(STORAGE_KEY);
+                if (storedData) {
+                    const data = JSON.parse(storedData);
+                    
+                    if (data.monthlySelections && data.monthlySelections.length > 0) {
+                        monthlySelections = data.monthlySelections;
+                        visibleMonths = Math.min(monthlySelections.length, MAX_MONTHS);
+                    } else {
+                        monthlySelections = Array(1).fill(null).map(() => ({}));
+                        visibleMonths = 1;
+                    }
+                    
+                    services = initialServicesData; 
+                    return;
+                }
+            } catch (e) {
+                console.error("Error loading data from localStorage:", e);
+                // لا نعرض رسالة خطأ لأننا نريد تجربة استخدام بدون حفظ صريح
+            }
+            // إذا لم تكن هناك بيانات محفوظة أو حدث خطأ، استخدم البيانات الافتراضية
+            services = initialServicesData;
+            monthlySelections = Array(1).fill(null).map(() => ({}));
+            visibleMonths = 1;
+        }
+
+        function saveData() {
+            // سنستمر في حفظ البيانات تلقائياً عند كل تغيير لضمان بقائها حتى لو لم يكن هناك زر "حفظ"
+            const dataToSave = {
+                monthlySelections: monthlySelections.slice(0, visibleMonths) 
+            };
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+                // showMessage('تم حفظ الخطة بنجاح!', 'bg-highlight-green'); // حذف رسالة الحفظ
+            } catch (e) {
+                console.error("Error saving data to localStorage:", e);
+            }
+        }
+
+        function showMessage(message, bgColorClass) {
+            const el = document.getElementById('system-message');
+            // إزالة الفئات القديمة
+            el.className = 'fixed top-20 right-4 text-dark-primary p-3 rounded-xl shadow-xl transition-all duration-300 transform translate-y-full opacity-0 no-print z-50';
+            
+            // إضافة الفئات الجديدة وجعلها مرئية
+            el.textContent = message;
+            el.classList.add(bgColorClass, 'opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                el.classList.remove('opacity-100', 'translate-y-0');
+                el.classList.add('opacity-0', 'translate-y-full');
+            }, 3000);
+        }
+        
+        // -------------------------------------------------------------------
+        // 2. وظائف حساب إجمالي الشهر والخصم
+        // -------------------------------------------------------------------
+        
+        /**
+         * تحسب الإجمالي الكلي للشهر (بعد الخصم) بالإضافة إلى السعر الأصلي قبل الخصم.
+         * @param {number} monthIndex - فهرس الشهر.
+         * @returns {object} {total: الإجمالي بعد الخصم, originalPrice: الإجمالي قبل الخصم, discount: الخصم المطبق}
+         */
+        function calculateMonthTotals(monthIndex) {
+            let total = 0;
+            let originalPrice = 0; // السعر لو تم شراء الخدمات بشكل فردي
+            
+            const monthSelections = monthlySelections[monthIndex] || {};
+            const servicesInMonth = Object.keys(monthSelections);
+            const numServices = servicesInMonth.length;
+            
+            if (numServices === 0) {
+                return { total: 0, originalPrice: 0, discount: 0 };
+            }
+
+            // يتم تطبيق الخصم إذا كان عدد الخدمات أكثر من 1
+            const applyDiscount = numServices > 1;
+
+            servicesInMonth.forEach(serviceId => {
+                const service = services.find(s => s.id === serviceId);
+                if (service) {
+                    originalPrice += service.single; // دائماً نحسب السعر الأصلي باستخدام السعر الفردي
+                    
+                    // نحسب السعر المطبق
+                    if (applyDiscount) {
+                        total += service.bundled; // السعر المجمّع (الخصم)
+                    } else {
+                        total += service.single; // السعر المفرد
+                    }
+                }
+            });
+            
+            const discount = originalPrice - total;
+
+            return { total, originalPrice, discount };
+        }
+
+
+        function calculateMonthTotal(monthIndex) {
+            return calculateMonthTotals(monthIndex).total;
+        }
+        
+        // -------------------------------------------------------------------
+        // 3. وظائف عرض الخدمات والتفاعل (Months Grid)
+        // -------------------------------------------------------------------
+
+        function updateSelection(monthIndex, serviceId, checked) {
+            if (checked) {
+                // التأكد من أن المصفوفة تحتوي على هذا الشهر قبل التحديث
+                if (!monthlySelections[monthIndex]) {
+                    monthlySelections[monthIndex] = {};
+                }
+                monthlySelections[monthIndex][serviceId] = true;
+            } else {
+                if (monthlySelections[monthIndex]) {
+                    delete monthlySelections[monthIndex][serviceId];
+                }
+            }
+            saveData();
+            calculateTotalContractPrice();
+            renderMonthCard(monthIndex); // لإعادة رسم البطاقة وتحديث إجمالي الشهر
+        }
+
+        function calculateTotalContractPrice() {
+            let grandTotal = 0;
+            // يتم الحساب بناءً على الأشهر المرئية حالياً فقط
+            for (let i = 0; i < visibleMonths; i++) {
+                grandTotal += calculateMonthTotal(i);
+            }
+
+            // تحديث الشريط العلوي وعدد الأشهر - تم حذف عرض الإجمالي من الشريط العلوي بناءً على طلب المستخدم
+            
+            // تحديث التذييل لغرض الطباعة
+            document.getElementById('total-contract-price-print').textContent = grandTotal.toLocaleString('ar-SA') + ' ر.س';
+
+            return grandTotal;
+        }
+
+        function renderMonthCard(monthIndex) {
+            const monthNumber = monthIndex + 1;
+            const monthName = getMonthName(monthNumber); 
+            const monthElement = document.getElementById(`month-card-${monthIndex}`);
+            if (!monthElement) return; 
+
+            const { total, originalPrice, discount } = calculateMonthTotals(monthIndex);
+
+            const monthTotal = total.toLocaleString('ar-SA');
+            const discountAmount = discount.toLocaleString('ar-SA');
+            const numServices = Object.keys(monthlySelections[monthIndex] || {}).length;
+            
+            // توليد قائمة الخدمات
+            const servicesHtml = services.map(service => {
+                const isChecked = (monthlySelections[monthIndex] && monthlySelections[monthIndex][service.id] === true);
+                
+                // تحديد السعر بناءً على عدد الخدمات المختارة حاليًا
+                let priceToDisplay = service.single;
+                if (numServices > 1 && isChecked) {
+                    priceToDisplay = service.bundled;
+                }
+                
+                // تحديد كلاس اللون حسب ما إذا كان سعر مجمّع (خصم) أو مفرد
+                // إذا كان هناك خصم، نظهر السعر المجمّع باللون الأخضر
+                const priceClass = numServices > 1 && isChecked ? 'text-highlight-green' : 'text-text-contrast';
+
+                return `
+                    <div class="flex justify-between items-center py-2 border-b border-dark-primary last:border-b-0">
+                        <div class="flex items-center">
+                            <input type="checkbox" id="month-${monthIndex}-service-${service.id}" 
+                                onclick="updateSelection(${monthIndex}, '${service.id}', this.checked)"
+                                ${isChecked ? 'checked' : ''} class="w-5 h-5 ml-3 flex-shrink-0">
+                            <label for="month-${monthIndex}-service-${service.id}" class="text-sm font-medium cursor-pointer text-text-light mr-2 break-words">${service.name}</label>
+                        </div>
+                        <span class="text-sm font-semibold ${priceClass} transition duration-150 flex-shrink-0">
+                            ${priceToDisplay.toLocaleString('ar-SA')} ر.س
+                        </span>
+                    </div>
+                `;
+            }).join('');
+            
+            // الخانة الجديدة لعرض الإجمالي بعد الخصم 
+            const totalBoxHtml = `
+                <div class="mt-4 p-3 rounded-lg bg-dark-primary text-center border border-accent-gold">
+                    <span class="text-sm font-medium text-text-light block mb-1">الإجمالي بعد الخصم:</span>
+                    <span id="month-total-${monthIndex}" class="text-2xl font-extrabold text-highlight-green">
+                        ${monthTotal} ر.س
+                    </span>
+                </div>
+            `;
+            
+            // تصميم عرض الخصم في أعلى البطاقة
+            let discountDisplayHtml;
+            if (discount > 0) {
+                 discountDisplayHtml = `
+                    <div class="text-right">
+                        <span class="text-xs font-medium text-highlight-green block">قيمة الخصم المطبق:</span>
+                        <span id="month-discount-${monthIndex}" class="text-2xl font-extrabold text-highlight-green">${discountAmount}</span>
+                        <span class="text-xs font-semibold text-text-contrast mr-1">ر.س</span>
+                    </div>
+                `;
+            } else {
+                 discountDisplayHtml = `
+                    <div class="text-right">
+                        <span class="text-xs font-medium text-text-contrast block">قيمة الخصم المطبق:</span>
+                        <span id="month-discount-${monthIndex}" class="text-xl font-bold text-text-contrast">0</span>
+                        <span class="text-xs font-semibold text-text-contrast mr-1">ر.س</span>
+                    </div>
+                `;
+            }
+
+
+            // بناء البطاقة
+            monthElement.innerHTML = `
+                <div class="bg-dark-secondary rounded-xl shadow-2xl p-6 h-full flex flex-col border border-accent-gold">
+                    <!-- عنوان الشهر وزر الحذف وعرض الخصم -->
+                    <div class="flex justify-between items-center pb-3 border-b border-dark-primary mb-4">
+                        <h2 class="text-xl font-bold text-accent-gold flex-shrink-0">الشهر ${monthName}</h2>
+                        
+                        <!-- حاوية لزر الحذف وقيمة الخصم -->
+                        <div class="flex flex-col items-end"> 
+                            <!-- زر حذف الشهر (يظهر فقط إذا كان هناك أكثر من شهر واحد) -->
+                            ${visibleMonths > 1 ? `
+                                <button onclick="deleteMonth(${monthIndex})" class="text-highlight-orange hover:text-red-600 transition duration-150 p-1 rounded-full hover:bg-dark-primary no-print mb-1" title="حذف هذا الشهر">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                            ` : ''}
+                            ${discountDisplayHtml}
+                        </div>
+                    </div>
+                    
+                    <!-- قائمة الخدمات -->
+                    <div class="space-y-1 flex-grow">
+                        ${servicesHtml}
+                    </div>
+
+                    <!-- خانة الإجمالي بعد الخصم (تم تبديلها مع الخصم) -->
+                    ${totalBoxHtml}
+
+                </div>
+            `;
+        }
+
+        /**
+         * ترسم شبكة الأشهر بناءً على متغير visibleMonths.
+         */
+        function renderMonthsGrid() {
+            const gridEl = document.getElementById('months-grid');
+            gridEl.innerHTML = '';
+            
+            for (let i = 0; i < visibleMonths; i++) {
+                const monthCard = document.createElement('div');
+                monthCard.id = `month-card-${i}`;
+                gridEl.appendChild(monthCard);
+                renderMonthCard(i);
+            }
+            updateAddMonthButton();
+        }
+
+        /**
+         * تحذف شهرًا من العقد وتحدث الواجهة.
+         * @param {number} monthIndex - فهرس الشهر المراد حذفه (يبدأ من 0).
+         */
+        function deleteMonth(monthIndex) {
+            if (visibleMonths <= 1) {
+                showMessage('يجب أن يحتوي العقد على شهر واحد على الأقل.', 'bg-highlight-orange');
+                return;
+            }
+
+            // اسم الشهر المحذوف (لرسالة التأكيد)
+            const deletedMonthName = getMonthName(monthIndex + 1);
+
+            // إزالة الشهر من مصفوفة الاختيارات
+            monthlySelections.splice(monthIndex, 1);
+
+            // تقليل عدد الأشهر المرئية
+            visibleMonths--;
+
+            // إعادة رسم الشبكة بالكامل لضمان تحديث الأرقام والفهارس
+            renderMonthsGrid();
+            
+            // إعادة حساب الإجمالي الكلي
+            calculateTotalContractPrice();
+            
+            // حفظ البيانات الجديدة بعد الحذف
+            saveData();
+
+            showMessage(`تم حذف الشهر ${deletedMonthName} بنجاح.`, 'bg-highlight-green');
+        }
+        
+        /**
+         * تضيف شهرًا جديدًا للعرض.
+         */
+        function addNextMonth() {
+            if (visibleMonths < MAX_MONTHS) {
+                visibleMonths++;
+                // التأكد من تهيئة خانة الاختيارات للشهر الجديد في المصفوفة
+                if (!monthlySelections[visibleMonths - 1]) {
+                     monthlySelections[visibleMonths - 1] = {};
+                }
+                
+                renderMonthsGrid();
+                calculateTotalContractPrice();
+                showMessage(`تم إضافة الشهر ${getMonthName(visibleMonths)}.`, 'bg-accent-gold'); 
+            }
+            updateAddMonthButton();
+        }
+        
+        /**
+         * تحديث حالة زر إضافة الشهر التالي.
+         */
+        function updateAddMonthButton() {
+            const button = document.getElementById('add-month-button');
+            const nextMonthNumber = visibleMonths + 1;
+            
+            if (visibleMonths >= MAX_MONTHS) {
+                button.disabled = true;
+                button.textContent = 'تم الوصول للحد الأقصى (12 شهر)';
+            } else {
+                button.disabled = false;
+                button.innerHTML = `<svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> إضافة الشهر ${getMonthName(nextMonthNumber)} (${nextMonthNumber})`;
+            }
+        }
+        
+        // -------------------------------------------------------------------\
+        // 4. وظيفة توليد عرض السعر للطباعة (Print Quote)
+        // -------------------------------------------------------------------
+
+        function generateQuote() {
+            const grandTotal = calculateTotalContractPrice();
+
+            // جمع الخدمات المختارة في كل شهر
+            let quoteItems = [];
+            for (let i = 0; i < visibleMonths; i++) {
+                const { total, originalPrice, discount } = calculateMonthTotals(i);
+                const servicesSelected = Object.keys(monthlySelections[i] || {});
+                
+                if (total > 0) {
+                    quoteItems.push({
+                        month: i + 1,
+                        monthName: getMonthName(i + 1), 
+                        total: total,
+                        discount: discount, // إضافة الخصم
+                        services: servicesSelected.map(serviceId => services.find(s => s.id === serviceId)?.name).filter(n => n)
+                    });
+                }
+            }
+
+            // ** 1. إضافة الـ CSS الخاص بالواترمارك إلى الستايل العام **
+            const logoFloatCSS = `
+                /* CSS الخاص باللوجو في نافذة عرض السعر */
+                .logo-float-quote {
+                    position: fixed;
+                    bottom: 20px;
+                    left: 20px;
+                    z-index: 50;
+                    cursor: pointer;
+                    border-radius: 9999px;
+                    transition: transform 0.3s, box-shadow 0.3s;
+                    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+                    background-color: #3E0F1C; 
+                    border: 3px solid #E0D6BC;
+                    width: 70px;
+                    height: 70px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    overflow: hidden;
+                }
+                .logo-float-quote:hover {
+                    transform: scale(1.05) rotate(5deg);
+                    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+                }
+                .logo-float-quote img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: contain;
+                    border-radius: 9999px;
+                }
+            `;
+
+            // تحديد ستايل الطباعة في النافذة المنبثقة
+            const printStyles = `
+                /* تطبيق الألوان الجديدة على شاشة الطباعة */
+                body { 
+                    font-family: 'Cairo', sans-serif; 
+                    background-color: #501323; /* الخلفية المطلوبة */
+                    color: #F2E8D8; /* لون النصوص العادية المطلوبة */
+                    margin: 0; 
+                    padding: 0; 
+                    direction: rtl; 
+                }
+                .container { 
+                    max-width: 800px; 
+                    margin: 40px auto; 
+                    padding: 30px; 
+                    background-color: #501323; /* خلفية الحاوية مثل الخلفية الرئيسية */
+                    border: 1px solid #3E0F1C; 
+                    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5); 
+                }
+                .header-print { 
+                    display: flex; 
+                    justify-content: space-between; 
+                    align-items: center; 
+                    border-bottom: 3px solid #E0D6BC; /* لون النصوص البارزة */
+                    padding-bottom: 10px; 
+                    margin-bottom: 20px; 
+                }
+                .header-print h1 { 
+                    color: #E0D6BC; /* لون العناوين البارزة */
+                    font-size: 28px; 
+                    margin: 0; 
+                }
+                .header-print img { height: 40px; width: auto; }
+                h2 { 
+                    color: #E0D6BC; /* لون العناوين البارزة */
+                    margin-top: 25px; 
+                    border-bottom: 1px dashed #D5C5A0; 
+                    padding-bottom: 5px; 
+                    font-size: 20px; 
+                }
+                p { color: #F2E8D8 !important; } /* التأكيد على لون النصوص العادية */
+                .month-item { 
+                    margin-bottom: 15px; 
+                    padding: 10px; 
+                    border: 1px solid #3E0F1C; 
+                    border-radius: 5px; 
+                    background-color: #3E0F1C; /* خلفية ثانوية للتمييز */
+                }
+                .month-header { 
+                    display: flex; 
+                    justify-content: space-between; 
+                    font-weight: bold; 
+                    color: #E0D6BC; /* لون النصوص البارزة */
+                    margin-bottom: 5px; 
+                }
+                .services-list { list-style: none; padding-right: 0; margin-top: 5px; }
+                .services-list li { 
+                    margin-right: 15px; 
+                    color: #F2E8D8; /* لون النصوص العادية */
+                    font-size: 14px; 
+                }
+                .discount-note { color: #10B981; font-weight: bold; font-size: 14px; margin-top: 5px;}
+                .total-box { 
+                    margin-top: 40px; 
+                    padding: 20px; 
+                    background-color: #3E0F1C; /* لون أغمق للصندوق النهائي */
+                    color: #F2E8D8; 
+                    border-radius: 10px; 
+                    text-align: center; 
+                    border: 2px solid #E0D6BC; 
+                }
+                .total-box h2 { 
+                    color: #D5C5A0; 
+                    border-bottom: none; 
+                    font-size: 24px; 
+                    margin-top: 0; 
+                }
+                .total-box span { 
+                    font-size: 40px; 
+                    font-weight: 900; 
+                    color: #10B981; 
+                    display: block; 
+                    margin-top: 10px; 
+                }
+                .no-print { display: block; }
+
+                /* إخفاء الواترمارك في وضع الطباعة الفعلي للنافذة المنبثقة */
+                @media print {
+                    .container { box-shadow: none; border: none; }
+                    .no-print { display: none; }
+                    .logo-float-quote { display: none !important; } /* إخفاء الواترمارك عند الطباعة */
+                    
+                    /* التأكد من تطبيق الألوان في وضع الطباعة الفعلي */
+                    @page { 
+                        background-color: #501323; 
+                        color: #F2E8D8;
+                    }
+                    /* جعل كل النصوص بلون فاتح في الطباعة */
+                    * { color: #F2E8D8 !important; }
+                    .header-print h1 { color: #E0D6BC !important; }
+                    .month-header { color: #E0D6BC !important; }
+                    .discount-note { color: #10B981 !important; }
+                }
+                ${logoFloatCSS} /* إضافة ستايل اللوجو */
+            `;
+            
+            // ** 2. كود الـ HTML الخاص بالواترمارك (تم استبدال أيقونة الواتساب بصورة اللوجو) **
+            const logoFloatHTML = `
+                <a href="https://wa.me/+966592136734" target="_blank" class="logo-float-quote no-print" title="تواصل معنا عبر واتساب - شعار Daad">
+                    <!-- صورة اللوجو -->
+                    <img src="https://i.ibb.co/fz5m8DNf/imgi-102-cropped-cropped-logo-daad-2000x2000-1-1-700x700-removebg-preview.png" 
+                         alt="Daad Logo Watermark" 
+                         onerror="this.onerror=null; this.src='https://placehold.co/70x70/501323/D5C5A0?text=DAAD+Logo';"
+                    >
+                </a>
+            `;
+
+            let quoteDetailsHtml = quoteItems.map(item => `
+                <div class="month-item">
+                    <div class="month-header">
+                        <span>الشهر ${item.monthName}</span> 
+                        <span>${item.total.toLocaleString('ar-SA')} ر.س</span>
+                    </div>
+                    <ul class="services-list">
+                        ${item.services.map(service => `<li>- ${service}</li>`).join('')}
+                    </ul>
+                    ${item.discount > 0 ? `<div class="discount-note">خصم الشهر : ${item.discount.toLocaleString('ar-SA')} ر.س</div>` : ''}
+                </div>
+            `).join('');
+
+            if (quoteItems.length === 0) {
+                 quoteDetailsHtml = `<p style="text-align: center; margin-bottom: 30px; color: #F59E0B; font-size: 18px;"> اختر خدماتك بعناية </p>`;
+            }
+
+            const quoteContent = `
+                <!DOCTYPE html>
+                <html lang="ar" dir="rtl">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>عرض سعر - Daad</title>
+                    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+                    <style>
+                        ${printStyles}
+                    </style>
+                </head>
+                <body>
+                    <div class="container">
+                        <div class="header-print">
+                            <h1>عرض سعر للخدمات المختارة</h1>
+                             <!-- اللوجو في عرض الطباعة -->
+                            <img src="https://i.ibb.co/fz5m8DNf/imgi-102-cropped-cropped-logo-daad-2000x2000-1-1-700x700-removebg-preview.png" 
+                                 alt="Daad Logo" 
+                                 onerror="this.onerror=null; this.src='https://placehold.co/100x40/501323/D5C5A0?text=DAAD';"
+                            >
+                        </div>
+                        <p style="text-align: center; margin-bottom: 30px; color: #F2E8D8;">يشمل هذا العرض التكلفة الأساسية للخدمات المختارة</p>
+                        
+                        ${quoteDetailsHtml}
+
+                        <div class="total-box">
+                            <h2>القيمة الإجمالية</h2>
+                            <span>${grandTotal.toLocaleString('ar-SA')} ر.س</span>
+                            <p style="font-size: 20px; margin-top: 10px; color: #D5C5A0;">اسأل مستشارك عن خصمك الاضافي💸</p>
+                        </div>
+                        
+                        <div class="no-print" style="text-align: center; margin-top: 30px;">
+                            <button onclick="window.print()" style="background-color: #D5C5A0; color: #501323; padding: 12px 25px; border: none; border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: bold;">
+                                Save as PDF
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- ** 3. إضافة الواترمارك إلى نهاية البودي ** -->
+                    ${logoFloatHTML}
+                    
+                </body>
+                </html>
+            `;
+
+            const quoteWindow = window.open('', '_blank');
+            quoteWindow.document.write(quoteContent);
+            quoteWindow.document.close();
+        }
+
+        // -------------------------------------------------------------------
+        // 5. تهيئة التطبيق (Initialization)
+        // -------------------------------------------------------------------
+
+        window.onload = function() {
+            loadData();
+            renderMonthsGrid();
+            calculateTotalContractPrice();
+        };
+
+    </script>
+</body>
+</html>
